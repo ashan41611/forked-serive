@@ -1,0 +1,7 @@
+uvicorn
+requests
+fastapi
+--extra-index-url https://nexus.simplitech.ai/repository/stpypi/simple/
+sal==1.2.0
+captions
+debugpy

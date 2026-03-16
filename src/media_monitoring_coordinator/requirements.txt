@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+pydantic
+requests==2.31.0
+--extra-index-url https://nexus.simplitech.ai/repository/stpypi/simple/
+sal==2.3.1
+captions==2.0.1
+debugpy
+kafka-python
+ffmpeg-python
+pytz

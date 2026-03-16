@@ -1,0 +1,14 @@
+--extra-index-url https://nexus.simplitech.ai/repository/stpypi/simple/
+fastapi
+uvicorn
+pydantic
+python-multipart
+requests==2.31.0
+demucs
+torch==2.7.1
+sal==2.3.2
+captions==2.0.1
+ffmpeg-python
+debugpy
+numpy
+soundfile

@@ -1,0 +1,15 @@
+numpy==1.26.4
+soundfile
+librosa
+pydub
+moviepy
+uvicorn
+fastapi
+pydantic
+requests==2.31.0
+python-dotenv
+--extra-index-url https://nexus.simplitech.ai/repository/stpypi/simple/
+sal==1.2.0
+speech_dom==1.2.0
+sortedcontainers
+debugpy

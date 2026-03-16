@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+requests==2.31.0
+python-dotenv
+tiktoken==0.7.0
+sortedcontainers==2.4.0
+openai
+--extra-index-url https://nexus.simplitech.ai/repository/stpypi/simple/
+sal==2.3.1
+captions==2.0.1
+debugpy
+google-genai

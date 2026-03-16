@@ -1,0 +1,23 @@
+faster-whisper@https://github.com/SYSTRAN/faster-whisper/archive/refs/tags/v1.1.0.tar.gz
+soundfile==0.12.1
+numpy==1.26.4
+ctranslate2>=4.5.0,<5
+huggingface_hub>=0.13
+tokenizers>=0.13,<1
+onnxruntime>=1.14,<2 
+av>=11
+tqdm
+fastapi
+uvicorn
+pydantic
+requests==2.31.0
+openai
+--extra-index-url https://nexus.simplitech.ai/repository/stpypi/simple/
+sal
+captions
+python-dotenv
+debugpy
+ffmpeg-python
+google-generativeai
+google-genai
+google-cloud

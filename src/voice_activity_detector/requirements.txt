@@ -1,0 +1,19 @@
+--extra-index-url https://nexus.simplitech.ai/repository/stpypi/simple/
+pyannote.audio==3.3.1
+pyannote.core==5.0.0
+pyannote.database==5.1.0
+pyannote.metrics==3.2.1
+pyannote.pipeline==3.0.1
+soundfile==0.12.1
+numpy==1.26.4
+fastapi
+uvicorn
+pydantic
+requests==2.31.0
+torch==2.7.1
+python-dotenv
+sal==2.3.1
+captions==2.0.1
+debugpy
+huggingface-hub==0.35.3
+pytorch-lightning==2.5.5

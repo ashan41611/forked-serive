@@ -1,0 +1,14 @@
+spacy==3.7.6
+TTS==0.22.0
+numpy==1.22.0
+soundfile
+uvicorn
+fastapi
+pydantic
+requests==2.31.0
+python-dotenv
+--extra-index-url https://nexus.simplitech.ai/repository/stpypi/simple/
+sal==1.2.0
+speech_dom==1.2.0
+sortedcontainers
+debugpy

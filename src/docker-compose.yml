@@ -1,0 +1,412 @@
+services:
+
+  logger:
+    image: logger:latest
+    build:
+      context: .
+      dockerfile: logger/Dockerfile
+    container_name: logger
+    ports:
+      - $LOGGING_PORT:5100
+    restart: always
+    command: python3 -m logger.src.api
+    volumes:
+      - $SHARED_DIR:/workspace/shared/
+      # - $REPO_DIR/logger:/workspace/logger/
+      # - $REPO_DIR/common:/workspace/common/
+    env_file:
+      - .env
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:5100/ping/" ]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+      start_interval: 3s
+    # networks:
+    #   - dubbing_network
+
+  request_manager:
+    image: request_manager:latest
+    build:
+      context: .
+      dockerfile: request_manager/Dockerfile
+    container_name: request_manager
+    ports:
+      - $REQUEST_MANAGER_PORT:8010
+    restart: always
+    command: python3 -m request_manager.src.request_manager_api
+    volumes:
+      - $SHARED_DIR:/workspace/shared/
+      # - $REPO_DIR/request_manager:/workspace/request_manager/
+      # - $REPO_DIR/common:/workspace/common/
+    env_file:
+      - .env
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8010/ping/" ]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+      start_interval: 3s
+    depends_on:
+      logger:
+        condition: service_healthy
+    # networks:
+    #   - dubbing_network
+
+  splitter:
+    image: splitter:latest
+    build:
+      context: .
+      dockerfile: splitter/Dockerfile
+    container_name: splitter
+    ports:
+      - $SPLITTER_PORT:5001
+    restart: always
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [ gpu ]
+    devices:
+      - /dev/nvidia-uvm:/dev/nvidia-uvm
+      - /dev/nvidia-uvm-tools:/dev/nvidia-uvm-tools
+      - /dev/nvidia-modeset:/dev/nvidia-modeset
+      - /dev/nvidiactl:/dev/nvidiactl
+      - /dev/nvidia0:/dev/nvidia0
+    command: python3 -m splitter.src.api
+    volumes:
+      - $SHARED_DIR:/workspace/shared/
+      # - $REPO_DIR/splitter:/workspace/splitter/
+      # - $REPO_DIR/common:/workspace/common/
+    env_file:
+      - .env
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:5001/ping/" ]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+      start_interval: 3s
+    depends_on:
+      logger:
+        condition: service_healthy
+    # networks:
+    #   - dubbing_network
+
+  voice_activity_detector:
+    image: voice_activity_detector:latest
+    build:
+      context: .
+      dockerfile: voice_activity_detector/Dockerfile
+    container_name: voice_activity_detector
+    ports:
+      - $VOICE_ACTIVITY_DETECTOR_PORT:5002
+    restart: always
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [ gpu ]
+    devices:
+      - /dev/nvidia-uvm:/dev/nvidia-uvm
+      - /dev/nvidia-uvm-tools:/dev/nvidia-uvm-tools
+      - /dev/nvidia-modeset:/dev/nvidia-modeset
+      - /dev/nvidiactl:/dev/nvidiactl
+      - /dev/nvidia0:/dev/nvidia0
+    command: python3 -m voice_activity_detector.src.api
+    volumes:
+      - $SHARED_DIR:/workspace/shared/
+      # - $REPO_DIR/voice_activity_detector:/workspace/voice_activity_detector/
+      # - $REPO_DIR/common:/workspace/common/
+    env_file:
+      - .env
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:5002/ping/" ]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+      start_interval: 3s
+    depends_on:
+      logger:
+        condition: service_healthy
+    # networks:
+    #   - dubbing_network
+
+  llm_transcriber:
+    image: llm_transcriber:latest
+    build:
+      context: .
+      dockerfile: llm_transcriber/Dockerfile
+    container_name: llm_transcriber
+    ports:
+      - $LLM_TRANSCRIBER_PORT:5012
+    restart: always
+    command: python3 -m llm_transcriber.src.api
+    volumes:
+      - $SHARED_DIR:/workspace/shared/
+      # - $REPO_DIR/llm_transcriber:/workspace/llm_transcriber/
+      # - $REPO_DIR/common:/workspace/common/
+    env_file:
+      - .env
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:5012/ping/" ]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+      start_interval: 3s
+    depends_on:
+      logger:
+        condition: service_healthy
+    # networks:
+    #   - dubbing_network
+
+  # diarizer_after_llm:
+  #   image: diarizer_after_llm:latest
+  #   build:
+  #     context: .
+  #     dockerfile: diarizer_after_llm/Dockerfile
+  #   container_name: diarizer_after_llm
+  #   ports:
+  #     - $DIARIZER_AFTER_LLM_PORT:5015
+  #   restart: always
+  #   command: python3 -m diarizer_after_llm.src.api
+  #   volumes:
+  #     - $SHARED_DIR:/workspace/shared/
+  #     # - /home/saad/Desktop/git_lab/media-processor/src/diarizer_after_llm:/workspace/diarizer_after_llm/
+  #     # - /home/saad/Desktop/git_lab/media-processor/src/common:/workspace/common/
+  #   env_file:
+  #     - .env
+  #   healthcheck:
+  #     test: [ "CMD", "curl", "-f", "http://localhost:5015/ping/" ]
+  #     interval: 60s
+  #     timeout: 5s
+  #     retries: 3
+  #     start_period: 10s
+  #     start_interval: 3s
+  #   depends_on:
+  #     logger:
+  #       condition: service_healthy
+  #   # networks:
+  #   #   - dubbing_network
+
+  # transcription_normalizer:
+  #   image: transcription_normalizer:latest
+  #   build:
+  #     context: .
+  #     dockerfile: transcription_normalizer/Dockerfile
+  #   container_name: transcription_normalizer
+  #   ports:
+  #     - $TRANSCRIPTION_NORMALIZER_PORT:5013
+  #   restart: always
+  #   command: python3 -m transcription_normalizer.src.api
+  #   volumes:
+  #     - $SHARED_DIR:/workspace/shared/
+  #     # - /home/saad/Desktop/git_lab/media-processor/src/transcription_normalizer:/workspace/transcription_normalizer/
+  #     # - /home/saad/Desktop/git_lab/media-processor/src/common:/workspace/common/
+  #   env_file:
+  #     - .env
+  #   healthcheck:
+  #     test: [ "CMD", "curl", "-f", "http://localhost:5013/ping/" ]
+  #     interval: 60s
+  #     timeout: 5s
+  #     retries: 3
+  #     start_period: 10s
+  #     start_interval: 3s
+  #   depends_on:
+  #     logger:
+  #       condition: service_healthy
+  #   # networks:
+  #   #   - dubbing_network
+
+  # emotion_detector:
+  #   image: emotion_detector:latest
+  #   build:
+  #     context: .
+  #     dockerfile: emotion_detector/Dockerfile
+  #   container_name: emotion_detector
+  #   ports:
+  #     - $EMOTION_DETECTOR_PORT:5004
+  #   restart: always
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - driver: nvidia
+  #             count: 1
+  #             capabilities: [ gpu ]
+  #   devices:
+  #     - /dev/nvidia-uvm:/dev/nvidia-uvm
+  #     - /dev/nvidia-uvm-tools:/dev/nvidia-uvm-tools
+  #     - /dev/nvidia-modeset:/dev/nvidia-modeset
+  #     - /dev/nvidiactl:/dev/nvidiactl
+  #     - /dev/nvidia0:/dev/nvidia0
+  #   command: python3 -m emotion_detector.src.api
+  #   volumes:
+  #     - $SHARED_DIR:/workspace/shared/
+  #     # - /home/saad/Desktop/git_lab/media-processor/src/emotion_detector:/workspace/emotion_detector/
+  #     # - /home/saad/Desktop/git_lab/media-processor/src/common:/workspace/common/
+  #   env_file:
+  #     - .env
+  #   healthcheck:
+  #     test: [ "CMD", "curl", "-f", "http://localhost:5004/ping/" ]
+  #     interval: 60s
+  #     timeout: 5s
+  #     retries: 3
+  #     start_period: 10s
+  #     start_interval: 3s
+  #   depends_on:
+  #     logger:
+  #       condition: service_healthy
+  #   # networks:
+  #   #   - dubbing_network
+
+  # translator:
+  #   image: translator:latest
+  #   build:
+  #     context: .
+  #     dockerfile: translator/Dockerfile
+  #   container_name: translator
+  #   ports:
+  #     - $TRANSLATOR_PORT:5005
+  #   restart: always
+  #   command: python3 -m translator.src.api
+  #   volumes:
+  #     - $SHARED_DIR:/workspace/shared/
+  #     # - /home/saad/Desktop/git_lab/media-processor/src/translator:/workspace/translator/
+  #     # - /home/saad/Desktop/git_lab/media-processor/src/common:/workspace/common/
+  #   env_file:
+  #     - .env
+  #   healthcheck:
+  #     test: [ "CMD", "curl", "-f", "http://localhost:5005/ping/" ]
+  #     interval: 60s
+  #     timeout: 5s
+  #     retries: 3
+  #     start_period: 10s
+  #     start_interval: 3s
+  #   depends_on:
+  #     logger:
+  #       condition: service_healthy
+  #   # networks:
+  #   #   - dubbing_network
+
+  media_monitoring_coordinator:
+    image: media_monitoring_coordinator:latest
+    build:
+      context: .
+      dockerfile: media_monitoring_coordinator/Dockerfile
+    container_name: media_monitoring_coordinator
+    ports:
+      - $MEDIA_MONITORING_COORDINATOR_PORT:5014
+    restart: always
+    command: python3 -m media_monitoring_coordinator.src.api
+    volumes:
+      - $SHARED_DIR:/workspace/shared/
+      - $RECORDING_PATH:/workspace/news_data/
+      # - $REPO_DIR/media_monitoring_coordinator:/workspace/media_monitoring_coordinator/
+      # - $REPO_DIR/common:/workspace/common/
+    env_file:
+      - .env
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:5014/ping/" ]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+      start_interval: 3s
+    depends_on:
+      logger:
+        condition: service_healthy
+      request_manager:
+        condition: service_healthy
+    # networks:
+    #   - dubbing_network
+
+
+  # tts_converter:
+  #   image: tts_converter:latest
+  #   build:
+  #     context: tts_converter
+  #     dockerfile: Dockerfile
+  #   container_name: tts_converter
+  #   ports:
+  #     - $TTS_PORT:5007
+  #   restart: always
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - driver: nvidia
+  #             count: 1
+  #             capabilities: [ gpu ]
+  #   devices:
+  #     - /dev/nvidia-uvm:/dev/nvidia-uvm
+  #     - /dev/nvidia-uvm-tools:/dev/nvidia-uvm-tools
+  #     - /dev/nvidia-modeset:/dev/nvidia-modeset
+  #     - /dev/nvidiactl:/dev/nvidiactl
+  #     - /dev/nvidia0:/dev/nvidia0
+  #   command: sh -c "mkdir -p /workspace/store && python3 /workspace/api.py"
+  #   volumes:
+  #     - $HOST_MOUNT_DIR/mount/:/workspace/mount/
+  #     - $HOST_REPO_DIR/media-processor/src/tts_converter/src/:/workspace/
+  #   env_file:
+  #     - .env
+
+  # av_synchronizer:
+  #   image: av_synchronizer:latest
+  #   build:
+  #     context: av_synchronizer
+  #     dockerfile: Dockerfile
+  #   container_name: av_synchronizer
+  #   ports:
+  #     - $SYNCHRONIZATION_PORT:5008
+  #   restart: always
+  #   command: sh -c "mkdir -p /workspace/store && python3 /workspace/api.py"
+  #   volumes:
+  #     - $HOST_MOUNT_DIR/mount/:/workspace/mount/
+  #     - $HOST_REPO_DIR/media-processor/src/av_synchronizer/src/:/workspace/
+  #   env_file:
+  #     - .env
+
+  # lip_synchronizer:
+  #   image: lip_synchronizer:latest
+  #   build:
+  #     context: lip_synchronizer
+  #     dockerfile: Dockerfile
+  #   container_name: lip_synchronizer
+  #   ports:
+  #     - $LIPSYNC_PORT:5009
+  #   restart: always
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - driver: nvidia
+  #             count: 1
+  #             capabilities: [ gpu ]
+  #   devices:
+  #     - /dev/nvidia-uvm:/dev/nvidia-uvm
+  #     - /dev/nvidia-uvm-tools:/dev/nvidia-uvm-tools
+  #     - /dev/nvidia-modeset:/dev/nvidia-modeset
+  #     - /dev/nvidiactl:/dev/nvidiactl
+  #     - /dev/nvidia0:/dev/nvidia0
+  #   command: sh -c "python3 /workspace/app/api.py"
+  #   volumes:
+  #     - $HOST_MOUNT_DIR/mount/:/workspace/mount/
+  #     - $HOST_REPO_DIR/media-processor/src/lip_synchronizer/src/:/workspace/app
+  #   env_file:
+  #     - .env
+
+  # mammrs:
+  # upscalar:
+
+# networks:
+#   dubbing_network:
+#     driver: bridge

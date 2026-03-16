@@ -1,0 +1,40 @@
+run docker image wav2lip:
+
+
+
+:::FOR INFERENCE:::
+
+for inference on video in the wild run command:
+
+root@32c5c8782ee2:/workspace# python inference.py  --checkpoint_path checkpoints/wav2lip_gan.pth --face parizad-english-2-synchronized.mp4 --audio parizad-english-audio-2-use.wav
+                    [--outfile results/wav2lip_gan.mp4] [--static False] [--fps]
+                    [--pads PADS] 
+                    [--face_det_batch_size]
+                    [--wav2lip_batch_size]
+                    [--resize_factor] [--crop] 
+                    [--box BOX] [--rotate] [--nosmooth]
+
+remove brackets to apply command and remove commands not used
+
+
+
+:::FOR TRAINING:::
+
+put data (video+audio in-sync files) in data_root/main/ in 3 folders (test, train, validation)
+
+pre-process data: (never make batch size == 1)
+python preprocess.py --data_root data_root/main --preprocessed_root data_preprocessed/ --ngpu 1 --batch_size 16
+
+put text files containing names of data files in filelists folder (train.txt, val.txt, test.txt)
+
+train syncnet: (never make syncnet batch size == 1, try 4 or 8 minimum)
+python color_syncnet_train.py --data_root data_preprocessed/ --checkpoint_dir syncnet_checkpoints/
+
+train generator+visual discriminator:
+python hq_wav2lip_train.py --data_root data_preprocessed/ --checkpoint_dir gen_vis_checkpoints/ --syncnet_checkpoint_path syncnet_checkpoints/checkpoint_step000000040.pth
+
+train generator only:
+python wav2lip_train.py --data_root data_preprocessed/ --checkpoint_dir gen_checkpoints/ --syncnet_checkpoint_path syncnet_checkpoints/checkpoint_step000000040.pth
+
+
+358,45

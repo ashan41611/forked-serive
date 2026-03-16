@@ -1,0 +1,10 @@
+uvicorn
+fastapi
+openai
+python-dotenv
+requests
+--extra-index-url https://nexus.simplitech.ai/repository/stpypi/simple/
+sal==1.2.0
+captions
+
+# apt-get install ffmpeg

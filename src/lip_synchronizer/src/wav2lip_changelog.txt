@@ -1,0 +1,60 @@
+apt-get update
+apt-get install wget
+apt-get install libglib2.0-0
+apt-get install libsm6
+apt-get install libxrender1
+apt-get install libxext6
+apt-get install libsndfile1
+apt-get install ffmpeg
+
+git clone https://github.com/Rudrabha/Wav2Lip.git
+
+numpy==1.17.1
+librosa==0.7.0
+opencv-contrib-python==4.2.0.34
+opencv-python==4.1.0.25
+tqdm==4.45.0
+numba==0.48
+resampy==0.3.1
+sal
+fastapi
+uvicorn
+
+download weights from:
+wget -P /workspace/Wav2Lip/checkpoints 
+"https://iiitaphyd-my.sharepoint.com/:u:/r/personal/radrabha_m_research_iiit_ac_in/Documents/Wav2Lip_Models/wav2lip_gan.pth?download=1" 
+GET IT TO work
+
+remove url from main
+
+paste in inference.py on lines from 89 to 92:
+	results = []
+	pady1, pady2, padx1, padx2 = args.pads
+	
+	last_valid_image = None
+	for idx, (rect, image) in enumerate(zip(predictions, images)):
+		if rect is None:
+			if last_valid_image is None:
+				# Search forward for the first image with a face
+				for forward_idx in range(idx + 1, len(predictions)):
+					if predictions[forward_idx] is not None:
+						print(f'No face detected in image at index {idx}. Replacing with the image at index {forward_idx} where a face was detected.')
+						last_valid_image = images[forward_idx]
+						last_valid_rect = predictions[forward_idx]
+						image = last_valid_image
+						rect = last_valid_rect 
+						break
+				if last_valid_image is None:
+					print(f'No face detected in image at index {idx} and no subsequent image with a face found. Skipping this image.')
+					continue  # Skip if no valid image was found in subsequent images
+			else:
+				print(f'No face detected in image at index {idx}. Replacing with the last valid image where a face was detected.')
+				image = last_valid_image
+				rect = last_valid_rect 
+		else:
+			last_valid_image = image  # Update last valid image when a face is detected
+			last_valid_rect = rect
+
+inference.py:
+line 278, 298
+replce temp/result.avi with /workspace/Wav2Lip/temp/result.avi

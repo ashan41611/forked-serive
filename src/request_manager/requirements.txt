@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+requests==2.31.0
+python-dotenv
+debugpy
+--extra-index-url https://nexus.simplitech.ai/repository/stpypi/simple/
+captions==2.0.1

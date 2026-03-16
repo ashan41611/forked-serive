@@ -1,0 +1,12 @@
+*.pth
+*.pt
+*.ckpt
+*.bin
+__pycache__/
+*.pyc
+.env
+venv/
+node_modules/*.pth
+*.pt
+*.ckpt
+*.bin
